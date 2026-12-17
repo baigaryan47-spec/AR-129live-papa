@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="AR 129 — video calls, audio, and games to enjoy with friends.">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <title>AR 129 — Video, Audio & Games</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/socket.io/socket.io.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="AR 129 home">
+          <span class="brand-icon">AR</span>
+          <span>AR <span class="brand-light">129</span></span>
+        </a>
+        <span class="top-note"><span class="live-dot"></span> A little space for your people</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">VIDEO · AUDIO · GAMES</p>
+        <h1>AR 129 <span>hangout.</span></h1>
+        <p class="intro-copy">Start a room, invite a friend, and let the fun begin.</p>
+        <button id="install-button" class="button button-install" hidden>Install AR 129</button>
+      </section>
+
+      <section class="room-bar panel" aria-label="Join a room">
+        <label class="field">
+          <span>Your name</span>
+          <input id="name-input" maxlength="24" placeholder="e.g. Aryan" autocomplete="name">
+        </label>
+        <label class="field room-field">
+          <span>Room name</span>
+          <input id="room-input" maxlength="20" placeholder="e.g. chai-time" autocomplete="off">
+        </label>
+        <button id="join-button" class="button button-primary">Join room <span aria-hidden="true">→</span></button>
+      </section>
+      <p class="hint">Share the same room name with your friend. Room names use 3–20 letters, numbers, dashes, or underscores.</p>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite">Ready when you are.</p>
+
+      <div class="workspace">
+        <section class="video-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">THE HANGOUT</p>
+              <h2>Video & audio</h2>
+            </div>
+            <span id="room-badge" class="room-badge">Not in a room</span>
+          </div>
+
+          <div class="video-grid">
+            <div class="video-card">
+              <video id="local-video" autoplay muted playsinline></video>
+              <span class="video-label"><span class="live-dot"></span> You</span>
+            </div>
+            <div class="video-card remote-card">
+              <video id="remote-video" autoplay playsinline></video>
+              <div id="remote-placeholder" class="video-placeholder">
+                <span class="avatar">?</span>
+                <span>Waiting for your friend</span>
+              </div>
+              <span class="video-label"><span class="live-dot"></span> Friend</span>
+            </div>
+          </div>
+
+          <div class="call-controls">
+            <button id="share-button" class="button button-control" disabled>
+              <span class="control-icon">↗</span><span>Invite friend</span>
+            </button>
+            <button id="mic-button" class="button button-control" disabled>
+              <span class="control-icon">🎙</span><span>Mute mic</span>
+            </button>
+            <button id="camera-button" class="button button-control" disabled>
+              <span class="control-icon">▣</span><span>Turn camera off</span>
+            </button>
+            <button id="leave-button" class="button button-danger" disabled>Leave room</button>
+          </div>
+          <p class="privacy-note">Your camera and microphone are only shared with the person in your room.</p>
+        </section>
+
+        <section class="game-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">QUICK MATCH</p>
+              <h2>Tic-tac-toe</h2>
+            </div>
+            <span id="player-badge" class="player-badge">Join to play</span>
+          </div>
+
+          <p id="game-message" class="game-message">Join a room to play with your friend.</p>
+          <div id="game-board" class="game-board" role="grid" aria-label="Tic-tac-toe board">
+            <button class="game-cell" data-index="0" role="gridcell" aria-label="Empty cell 1" disabled></button>
+            <button class="game-cell" data-index="1" role="gridcell" aria-label="Empty cell 2" disabled></button>
+            <button class="game-cell" data-index="2" role="gridcell" aria-label="Empty cell 3" disabled></button>
+            <button class="game-cell" data-index="3" role="gridcell" aria-label="Empty cell 4" disabled></button>
+            <button class="game-cell" data-index="4" role="gridcell" aria-label="Empty cell 5" disabled></button>
+            <button class="game-cell" data-index="5" role="gridcell" aria-label="Empty cell 6" disabled></button>
+            <button class="game-cell" data-index="6" role="gridcell" aria-label="Empty cell 7" disabled></button>
+            <button class="game-cell" data-index="7" role="gridcell" aria-label="Empty cell 8" disabled></button>
+            <button class="game-cell" data-index="8" role="gridcell" aria-label="Empty cell 9" disabled></button>
+          </div>
+          <button id="reset-game" class="button button-secondary" disabled>New game</button>
+          <p class="game-footnote">X and O take turns. First to line up three wins.</p>
+        </section>
+      </div>
+      <footer>AR 129 · Made for catching up, laughing, and one more round.</footer>
+    </main>
+  </body>
+</html>
