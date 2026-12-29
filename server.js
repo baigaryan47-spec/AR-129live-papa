@@ -13,6 +13,17 @@ const rooms = new Map();
 
 app.use(express.static(publicDirectory));
 
+app.get("/api/config", (_request, response) => {
+  response.set("Cache-Control", "no-store").json({
+    supabaseUrl: process.env.VITE_SUPABASE_URL || "",
+    supabaseAnonKey: process.env.VITE_SUPABASE_ANON_KEY || "",
+  });
+});
+
+app.get("/auth/callback", (_request, response) => {
+  response.sendFile(path.join(publicDirectory, "index.html"));
+});
+
 function freshGame() {
   return { board: Array(9).fill(null), turn: "X", winner: null };
 }
