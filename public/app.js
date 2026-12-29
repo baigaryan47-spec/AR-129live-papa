@@ -13,10 +13,14 @@ const roomBadge = document.querySelector("#room-badge");
 const playerBadge = document.querySelector("#player-badge");
 const statusMessage = document.querySelector("#status-message");
 const gameMessage = document.querySelector("#game-message");
+const authUser = document.querySelector("#auth-user");
+const githubSignInButton = document.querySelector("#github-sign-in");
+const signOutButton = document.querySelector("#sign-out");
 const gameCells = [...document.querySelectorAll(".game-cell")];
 const resetGameButton = document.querySelector("#reset-game");
 
 let socket;
+let supabaseClient;
 let peerConnection;
 let localStream;
 let roomCode;
@@ -29,6 +33,67 @@ let game = { board: Array(9).fill(null), turn: "X", winner: null };
 function setStatus(message, isError = false) {
   statusMessage.textContent = message;
   statusMessage.classList.toggle("error", isError);
+}
+
+function renderAuth(session) {
+  const user = session?.user;
+  authUser.textContent = user?.user_metadata?.full_name || user?.email || "Not signed in";
+  githubSignInButton.hidden = Boolean(user);
+  githubSignInButton.disabled = Boolean(user);
+  signOutButton.hidden = !user;
+}
+
+async function initializeAuth() {
+  if (!window.supabase?.createClient) {
+    githubSignInButton.disabled = true;
+    authUser.textContent = "Sign-in service unavailable";
+    setStatus("Could not load the sign-in service. Refresh and try again.", true);
+    return;
+  }
+
+  let config;
+  try {
+    const response = await fetch("/api/config", { cache: "no-store" });
+    if (!response.ok) throw new Error(`Configuration request failed (${response.status}).`);
+    config = await response.json();
+  } catch (error) {
+    githubSignInButton.disabled = true;
+    authUser.textContent = "Sign-in configuration unavailable";
+    setStatus(`Could not load sign-in configuration: ${error.message}`, true);
+    return;
+  }
+
+  if (!config.supabaseUrl || !config.supabaseAnonKey) {
+    githubSignInButton.disabled = true;
+    authUser.textContent = "Sign-in not configured";
+    setStatus("Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY on the server to enable GitHub sign-in.", true);
+    return;
+  }
+
+  try {
+    supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+  } catch (error) {
+    githubSignInButton.disabled = true;
+    authUser.textContent = "Sign-in configuration invalid";
+    setStatus(`Supabase configuration is invalid: ${error.message}`, true);
+    return;
+  }
+  supabaseClient.auth.onAuthStateChange((_event, session) => renderAuth(session));
+
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) {
+    setStatus(`Could not check your sign-in: ${error.message}`, true);
+    return;
+  }
+
+  renderAuth(session);
+  if (window.location.pathname === "/auth/callback") {
+    if (session) {
+      window.location.replace("/");
+    } else {
+      setStatus("GitHub sign-in did not finish. Please try again.", true);
+    }
+  }
 }
 
 function setJoined(joined) {
@@ -246,6 +311,32 @@ async function joinRoom() {
 }
 
 joinButton.addEventListener("click", joinRoom);
+githubSignInButton.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  githubSignInButton.disabled = true;
+  try {
+    const { error } = await supabaseClient.auth.signInWithOAuth({
+      provider: "github",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        scopes: "read:user user:email",
+      },
+    });
+    if (error) throw error;
+  } catch (error) {
+    githubSignInButton.disabled = false;
+    setStatus(`GitHub sign-in failed: ${error.message}`, true);
+  }
+});
+signOutButton.addEventListener("click", async () => {
+  if (!supabaseClient) return;
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) setStatus(`Sign-out failed: ${error.message}`, true);
+  } catch (error) {
+    setStatus(`Sign-out failed: ${error.message}`, true);
+  }
+});
 shareButton.addEventListener("click", async () => {
   if (!roomCode) return;
   const inviteUrl = new URL("/", window.location.origin);
@@ -330,3 +421,4 @@ if ("serviceWorker" in navigator) {
 }
 
 renderGame();
+initializeAuth();
